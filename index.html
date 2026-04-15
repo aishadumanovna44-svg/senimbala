@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kiddy Go - Oral</title>
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #FFD600;
+            --bus: #FF9800;
+            --bg: #F3F4F6;
+        }
+
+        body, html {
+            margin: 0; padding: 0; height: 100%;
+            font-family: Arial, sans-serif;
+            background: var(--bg);
+            overflow: hidden;
+        }
+
+        #splash {
+            position: fixed;
+            width: 100%; height: 100%;
+            background: var(--primary);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 99999;
+        }
+
+        #selection-screen {
+            display: none;
+            height: 100vh;
+            background: #fff;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .card {
+            padding: 20px;
+            background: #eee;
+            margin: 10px;
+            border-radius: 15px;
+            cursor: pointer;
+        }
+
+        #main-app { display: none; height: 100vh; flex-direction: column; }
+        #map { flex: 1; }
+
+        .panel {
+            background: white;
+            padding: 15px;
+        }
+
+        .btn-go {
+            width: 100%;
+            padding: 10px;
+            background: black;
+            color: white;
+            border: none;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div id="splash">
+    <h1>Kiddy Go</h1>
+</div>
+
+<div id="selection-screen">
+    <h2>Қайда барамыз?</h2>
+    <div class="card" onclick="initApp('taxi')">🚖 Такси</div>
+    <div class="card" onclick="initApp('bus')">🚌 Автобус</div>
+</div>
+
+<div id="main-app">
+    <button onclick="goBack()">← Артқа</button>
+    <div id="map"></div>
+
+    <div class="panel">
+        <div id="taxi-ui">
+            <input id="taxi-to" placeholder="Қайда?">
+            <button class="btn-go" onclick="startTaxiRide()">Шақыру</button>
+        </div>
+
+        <div id="taxi-active" style="display:none;">
+            <p id="ride-status">Жүргізуші келе жатыр...</p>
+            <button onclick="goBack()">Болдырмау</button>
+        </div>
+
+        <div id="bus-ui" style="display:none;">
+            <p>Автобустар картада көрсетілген</p>
+        </div>
+    </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+let map, taxiMarker, routeLine, busMarkers = [];
+let moveInterval;
+
+window.onload = () => {
+    setTimeout(() => {
+        splash.style.display = 'none';
+        selection-screen.style.display = 'flex';
+    }, 1500);
+};
+
+function initApp(type) {
+    selection-screen.style.display = 'none';
+    main-app.style.display = 'flex';
+
+    if (!map) {
+        map = L.map('map').setView([51.2333, 51.3667], 14);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+    }
+
+    if (type === 'taxi') {
+        taxi-ui.style.display = 'block';
+        bus-ui.style.display = 'none';
+    } else {
+        taxi-ui.style.display = 'none';
+        bus-ui.style.display = 'block';
+        showNearbyBuses();
+    }
+}
+
+function showNearbyBuses() {
+    const buses = [
+        [51.2350, 51.3600],
+        [51.2400, 51.3750]
+    ];
+
+    buses.forEach(pos => {
+        let m = L.marker(pos).addTo(map);
+        busMarkers.push(m);
+    });
+}
+
+function startTaxiRide() {
+    if (!taxi-to.value) return alert("Адрес енгіз!");
+
+    taxi-ui.style.display = 'none';
+    taxi-active.style.display = 'block';
+
+    const A = [51.2300, 51.3600];
+    const B = [51.2450, 51.3850];
+
+    routeLine = L.polyline([A, B]).addTo(map);
+    taxiMarker = L.marker(A).addTo(map);
+
+    let p = 0;
+    moveInterval = setInterval(() => {
+        p += 0.02;
+        if (p <= 1) {
+            let lat = A[0] + (B[0] - A[0]) * p;
+            let lng = A[1] + (B[1] - A[1]) * p;
+            taxiMarker.setLatLng([lat, lng]);
+        } else {
+            clearInterval(moveInterval);
+            ride-status.innerText = "Жетіп келді ✅";
+        }
+    }, 200);
+}
+
+function goBack() {
+    if (moveInterval) clearInterval(moveInterval);
+
+    if (taxiMarker) map.removeLayer(taxiMarker);
+    if (routeLine) map.removeLayer(routeLine);
+
+    busMarkers.forEach(m => map.removeLayer(m));
+    busMarkers = [];
+
+    main-app.style.display = 'none';
+    selection-screen.style.display = 'flex';
+
+    taxi-ui.style.display = 'block';
+    taxi-active.style.display = 'none';
+    ride-status.innerText = "Жүргізуші келе жатыр...";
+}
+</script>
+
+</body>
+</html>
