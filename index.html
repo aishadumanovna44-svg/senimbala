@@ -4,10 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kiddy Go - Oral</title>
-
+    
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-
+    
     <style>
         :root {
             --primary: #FFD600;
@@ -15,179 +15,244 @@
             --bg: #F3F4F6;
         }
 
-        body, html {
-            margin: 0; padding: 0; height: 100%;
-            font-family: Arial, sans-serif;
-            background: var(--bg);
-            overflow: hidden;
-        }
+        body, html { margin: 0; padding: 0; height: 100%; font-family: 'Arial', sans-serif; background: var(--bg); overflow: hidden; }
 
+        /* SPLASH SCREEN */
         #splash {
-            position: fixed;
-            width: 100%; height: 100%;
-            background: var(--primary);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            z-index: 99999;
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--primary); display: flex; justify-content: center; align-items: center;
+            z-index: 99999; transition: 0.5s;
         }
 
+        /* SELECTION SCREEN */
         #selection-screen {
-            display: none;
-            height: 100vh;
-            background: #fff;
-            justify-content: center;
-            align-items: center;
-            flex-direction: column;
+            display: none; padding: 20px; height: 100vh; box-sizing: border-box;
+            background: #fff; flex-direction: column; align-items: center; justify-content: center;
+        }
+        
+        .header-image {
+            width: 100%; max-width: 350px; height: 180px; border-radius: 20px;
+            object-fit: cover; margin-bottom: 20px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);
         }
 
+        .welcome-text { text-align: center; margin-bottom: 25px; }
+        .welcome-text h1 { margin: 0; font-size: 24px; color: #333; }
+
+        .cards-container { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; width: 100%; max-width: 400px; }
         .card {
-            padding: 20px;
-            background: #eee;
-            margin: 10px;
-            border-radius: 15px;
-            cursor: pointer;
+            background: #F8F9FA; border-radius: 20px; padding: 20px;
+            text-align: center; cursor: pointer; transition: 0.3s;
         }
+        .card:active { transform: scale(0.95); }
+        .card i { font-size: 40px; margin-bottom: 10px; display: block; }
 
-        #main-app { display: none; height: 100vh; flex-direction: column; }
-        #map { flex: 1; }
+        /* APP INTERFACE */
+        #main-app { display: none; height: 100vh; flex-direction: column; position: relative; }
+        #map { flex-grow: 1; width: 100%; z-index: 1; }
 
         .panel {
-            background: white;
-            padding: 15px;
+            background: white; padding: 20px; border-radius: 25px 25px 0 0;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.1); z-index: 10000;
         }
+
+        .input-wrap { display: flex; align-items: center; background: #F5F5F5; margin-bottom: 10px; padding: 12px; border-radius: 12px; }
+        input { border: none; background: transparent; width: 100%; font-size: 16px; outline: none; }
 
         .btn-go {
-            width: 100%;
-            padding: 10px;
-            background: black;
-            color: white;
-            border: none;
-            border-radius: 10px;
+            width: 100%; padding: 16px; background: #000; color: white;
+            border: none; border-radius: 14px; font-weight: bold; cursor: pointer;
         }
+
+        .back-btn {
+            position: absolute; top: 20px; left: 20px; z-index: 10000;
+            background: white; border: none; width: 40px; height: 40px; border-radius: 50%;
+        }
+
+        /* DRIVER DETAILS */
+        .driver-info-box {
+            display: flex; align-items: center; background: #fdfdfd; 
+            padding: 15px; border-radius: 15px; border: 1px solid #eee; margin-top: 10px;
+        }
+        .driver-info-box img { width: 60px; height: 60px; border-radius: 50%; margin-right: 15px; border: 2px solid var(--primary); }
+        .driver-details h4 { margin: 0; font-size: 18px; }
+        .driver-details p { margin: 2px 0; color: #666; font-size: 13px; }
+        .rating { color: #f39c12; font-weight: bold; }
+
+        .dot-a { background: #4CAF50; border: 2px solid white; border-radius: 50%; width: 12px; height: 12px; }
+        .dot-b { background: #F44336; border: 2px solid white; border-radius: 50%; width: 12px; height: 12px; }
     </style>
 </head>
-
 <body>
 
-<div id="splash">
-    <h1>Kiddy Go</h1>
-</div>
+    <div id="splash">
+        <img src="dhgt.png" onerror="this.src='https://images.unsplash.com/photo-1556125574-d7f27ec36a06?q=80&w=1000&auto=format&fit=crop'" alt="Header" class="header-image">
+    </div>
 
-<div id="selection-screen">
-    <h2>Қайда барамыз?</h2>
-    <div class="card" onclick="initApp('taxi')">🚖 Такси</div>
-    <div class="card" onclick="initApp('bus')">🚌 Автобус</div>
-</div>
-
-<div id="main-app">
-    <button onclick="goBack()">← Артқа</button>
-    <div id="map"></div>
-
-    <div class="panel">
-        <div id="taxi-ui">
-            <input id="taxi-to" placeholder="Қайда?">
-            <button class="btn-go" onclick="startTaxiRide()">Шақыру</button>
+    <div id="selection-screen">
+        <img src="vv.jpeg" onerror="this.src='https://images.unsplash.com/photo-1556125574-d7f27ec36a06?q=80&w=1000&auto=format&fit=crop'" alt="Header" class="header-image">
+        
+        <div class="welcome-text">
+            <h1>Қайда барамыз?</h1>
+            <p>Балаңыз үшін қауіпсіз жолды таңдаңыз</p>
         </div>
 
-        <div id="taxi-active" style="display:none;">
-            <p id="ride-status">Жүргізуші келе жатыр...</p>
-            <button onclick="goBack()">Болдырмау</button>
-        </div>
-
-        <div id="bus-ui" style="display:none;">
-            <p>Автобустар картада көрсетілген</p>
+        <div class="cards-container">
+            <div class="card" onclick="initApp('taxi')">
+                <i class="fas fa-car-side" style="color: #000;"></i>
+                <h3>Такси</h3>
+            </div>
+            <div class="card" onclick="initApp('bus')">
+                <i class="fas fa-bus" style="color: var(--bus);"></i>
+                <h3>Автобус</h3>
+            </div>
         </div>
     </div>
-</div>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <div id="main-app">
+        <button class="back-btn" onclick="goBack()"><i class="fas fa-arrow-left"></i></button>
+        <div id="map"></div>
+        
+        <div class="panel">
+            <div id="taxi-ui" style="display:none;">
+                <div id="taxi-inputs">
+                    <div class="input-wrap"><i class="fas fa-circle" style="color:green; margin-right:10px;"></i><input type="text" placeholder="Қайдан?"></div>
+                    <div class="input-wrap"><i class="fas fa-location-dot" style="color:red; margin-right:10px;"></i><input type="text" id="taxi-to" placeholder="Қайда?"></div>
+                    <button class="btn-go" onclick="startTaxiRide()">Шақыру</button>
+                </div>
+                
+                <div id="taxi-active" style="display:none;">
+                    <div class="driver-info-box">
+                        <img src="https://ui-avatars.com/api/?name=Daniyar+A&background=FFD600&size=128" alt="Driver">
+                        <div class="driver-details">
+                            <h4>Данияр А. <span class="rating">★ 4.9</span></h4>
+                            <p>Toyota Camry • <span style="background:#eee; padding:2px 5px; border-radius:4px;">077 ATA 07</span></p>
+                            <p>Тәжірибе: 5 жыл • Балалар креслосы бар</p>
+                        </div>
+                    </div>
+                    <p id="ride-status" style="text-align:center; margin-top:15px; font-weight:bold; color:#1565c0;">Жүргізуші келе жатыр...</p>
+                    <button class="btn-go" style="background:#F44336;" onclick="goBack()">Болдырмау</button>
+                </div>
+            </div>
 
-<script>
-let map, taxiMarker, routeLine, busMarkers = [];
-let moveInterval;
+            <div id="bus-ui" style="display:none;">
+                <h3 style="margin-top:0; color:var(--bus);">Жақын маңдағы автобустар</h3>
+                <p>Балаңыздың автобусын картадан таңдаңыз:</p>
+                <div id="bus-list">
+                    <div class="input-wrap" style="background:#fff3e0; border:1px solid #ffcc80;">
+                        <i class="fas fa-bus-alt" style="color:var(--bus); margin-right:10px;"></i>
+                        <div><b>№12 Мектеп автобусы</b><br><small>3 минуттан кейін келеді</small></div>
+                    </div>
+                </div>
+                <button class="btn-go" style="background:var(--bus); margin-top:10px;" onclick="alert('Бақылау қосылды!')">Бақылауды бастау</button>
+            </div>
+        </div>
+    </div>
 
-window.onload = () => {
-    setTimeout(() => {
-        splash.style.display = 'none';
-        selection-screen.style.display = 'flex';
-    }, 1500);
-};
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-function initApp(type) {
-    selection-screen.style.display = 'none';
-    main-app.style.display = 'flex';
+    <script>
+        let map, taxiMarker, routeLine, busMarkers = [];
+        let moveInterval;
 
-    if (!map) {
-        map = L.map('map').setView([51.2333, 51.3667], 14);
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
-    }
+        window.onload = () => {
+            setTimeout(() => {
+                document.getElementById('splash').style.display = 'none';
+                document.getElementById('selection-screen').style.display = 'flex';
+            }, 2000);
+        };
 
-    if (type === 'taxi') {
-        taxi-ui.style.display = 'block';
-        bus-ui.style.display = 'none';
-    } else {
-        taxi-ui.style.display = 'none';
-        bus-ui.style.display = 'block';
-        showNearbyBuses();
-    }
-}
+        function initApp(type) {
+            document.getElementById('selection-screen').style.display = 'none';
+            document.getElementById('main-app').style.display = 'flex';
 
-function showNearbyBuses() {
-    const buses = [
-        [51.2350, 51.3600],
-        [51.2400, 51.3750]
-    ];
+            if(!map) {
+                map = L.map('map', {zoomControl: false}).setView([51.2333, 51.3667], 14);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+            }
 
-    buses.forEach(pos => {
-        let m = L.marker(pos).addTo(map);
-        busMarkers.push(m);
-    });
-}
-
-function startTaxiRide() {
-    if (!taxi-to.value) return alert("Адрес енгіз!");
-
-    taxi-ui.style.display = 'none';
-    taxi-active.style.display = 'block';
-
-    const A = [51.2300, 51.3600];
-    const B = [51.2450, 51.3850];
-
-    routeLine = L.polyline([A, B]).addTo(map);
-    taxiMarker = L.marker(A).addTo(map);
-
-    let p = 0;
-    moveInterval = setInterval(() => {
-        p += 0.02;
-        if (p <= 1) {
-            let lat = A[0] + (B[0] - A[0]) * p;
-            let lng = A[1] + (B[1] - A[1]) * p;
-            taxiMarker.setLatLng([lat, lng]);
-        } else {
-            clearInterval(moveInterval);
-            ride-status.innerText = "Жетіп келді ✅";
+            if(type === 'taxi') {
+                document.getElementById('taxi-ui').style.display = 'block';
+                document.getElementById('bus-ui').style.display = 'none';
+            } else {
+                document.getElementById('taxi-ui').style.display = 'none';
+                document.getElementById('bus-ui').style.display = 'block';
+                showNearbyBuses();
+            }
+            setTimeout(() => map.invalidateSize(), 200);
         }
-    }, 200);
-}
 
-function goBack() {
-    if (moveInterval) clearInterval(moveInterval);
+        function showNearbyBuses() {
+            const buses = [
+                { id: 1, pos: [51.2350, 51.3600], name: "№12 Автобус" },
+                { id: 2, pos: [51.2400, 51.3750], name: "№5 Мектеп автобусы" }
+            ];
+            
+            const busIcon = L.divIcon({
+                html: '<i class="fas fa-bus" style="color:#FF9800; font-size:24px;"></i>',
+                className: 'bus-marker', iconSize: [30, 30]
+            });
 
-    if (taxiMarker) map.removeLayer(taxiMarker);
-    if (routeLine) map.removeLayer(routeLine);
+            buses.forEach(b => {
+                let m = L.marker(b.pos, {icon: busIcon}).addTo(map).bindPopup(b.name);
+                busMarkers.push(m);
+            });
+        }
 
-    busMarkers.forEach(m => map.removeLayer(m));
-    busMarkers = [];
+        function startTaxiRide() {
+            if(!document.getElementById('taxi-to').value) return alert("Баратын жерді жазыңыз!");
+            document.getElementById('taxi-inputs').style.display = 'none';
+            document.getElementById('taxi-active').style.display = 'block';
 
-    main-app.style.display = 'none';
-    selection-screen.style.display = 'flex';
+            const pointA = [51.2300, 51.3600];
+            const pointB = [51.2450, 51.3850];
 
-    taxi-ui.style.display = 'block';
-    taxi-active.style.display = 'none';
-    ride-status.innerText = "Жүргізуші келе жатыр...";
-}
-</script>
+            if (taxiMarker) map.removeLayer(taxiMarker);
+            if (routeLine) map.removeLayer(routeLine);
 
+            L.marker(pointA, {icon: L.divIcon({className: 'dot-a'})}).addTo(map);
+            L.marker(pointB, {icon: L.divIcon({className: 'dot-b'})}).addTo(map);
+            routeLine = L.polyline([pointA, pointB], {color: '#007AFF', weight: 5}).addTo(map);
+
+            const carIcon = L.divIcon({
+                html: '<i class="fas fa-car" style="color:black; font-size:22px;"></i>',
+                className: 'car-icon', iconSize: [25, 25]
+            });
+            taxiMarker = L.marker(pointA, {icon: carIcon}).addTo(map);
+
+            let progress = 0;
+            moveInterval = setInterval(() => {
+                progress += 0.01;
+                if(progress <= 1) {
+                    let lat = pointA[0] + (pointB[0] - pointA[0]) * progress;
+                    let lng = pointA[1] + (pointB[1] - pointA[1]) * progress;
+                    taxiMarker.setLatLng([lat, lng]);
+                    map.panTo([lat, lng]);
+                } else {
+                    clearInterval(moveInterval);
+                    document.getElementById('ride-status').innerHTML = "Бала мектепке жетті ✅";
+                }
+            }, 200);
+        }
+
+        function goBack() {
+            // Машина қозғалысын тоқтату
+            if (moveInterval) clearInterval(moveInterval);
+            
+            // Картаны тазалау
+            if (taxiMarker) map.removeLayer(taxiMarker);
+            if (routeLine) map.removeLayer(routeLine);
+            busMarkers.forEach(m => map.removeLayer(m));
+            busMarkers = [];
+
+            // Экрандарды ауыстыру
+            document.getElementById('main-app').style.display = 'none';
+            document.getElementById('selection-screen').style.display = 'flex';
+            
+            // Интерфейсті қалпына келтіру
+            document.getElementById('taxi-inputs').style.display = 'block';
+            document.getElementById('taxi-active').style.display = 'none';
+            document.getElementById('ride-status').innerHTML = "Жүргізуші келе жатыр...";
+        }
+    </script>
 </body>
 </html>
